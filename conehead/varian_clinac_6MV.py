@@ -6,6 +6,9 @@ import numpy as np
 from .nist import mu_W, mu_Al
 from scipy.interpolate import interp1d
 
+# np.trapz was removed in NumPy 2.0 and renamed to np.trapezoid. Support both.
+_trapezoid = getattr(np, "trapezoid", getattr(np, "trapz", None))
+
 
 def weights_cho(E):
     """ Return spectrum weights for a generic 6MV linac.
@@ -59,7 +62,7 @@ def weights_ali(E):
     # Set negative results to zero
     if isinstance(psi, np.ndarray):
         psi[psi < 0] = 0
-        N = np.trapz(psi, x=E)
+        N = _trapezoid(psi, x=E)
         psi /= N
     else:
         # Probably just a single float
@@ -110,7 +113,7 @@ def weights_sheikh_bagheri(E):
                   [5.500, 0.409e-5],
                   [5.750, 0.140e-5],
                   [6.000, 0.434e-7]])
-    N = np.trapz(w[:, 1], x=w[:, 0])
+    N = _trapezoid(w[:, 1], x=w[:, 0])
     w[:, 1] /= N
     w_interp = interp1d(
         w[:, 0],
